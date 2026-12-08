@@ -71,7 +71,11 @@ def run_agent(user_query: str, persona: str = "", history: list | None = None, m
                                options={"temperature": 0, "num_ctx": 4096})
         content = response.message.content
         messages.append({"role": "assistant", "content": content})
-        step = json.loads(content)
+        try:
+            step = json.loads(content)
+        except json.JSONDecodeError:
+            messages.append({"role": "user", "content": "Observation: invalid JSON, answer again."})
+            continue
         trace.append(step)
 
         if step["action"] == "final_answer":
