@@ -1,0 +1,4 @@
+ollama
+weaviate-client
+streamlit
+ddgs
