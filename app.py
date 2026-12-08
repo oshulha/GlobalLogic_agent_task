@@ -3,6 +3,8 @@ import streamlit as st
 from agent import run_agent
 from todo import load
 
+from memory import all_memories, recall
+
 st.set_page_config(page_title="Local Agent", layout="wide")
 
 st.session_state.setdefault("history", [])
@@ -72,7 +74,10 @@ def debug_page() -> None:
     st.json(st.session_state.last_messages)
 
     st.subheader("Long-term memory")
-    st.info("Weaviate is not connected yet.")
+    st.dataframe(all_memories())
+    query = st.text_input("Test a search query")
+    if query:
+        st.dataframe(recall(query, limit=10, max_distance=2))
 
     st.subheader("Internal monologue")
     for entry in reversed(st.session_state.monologue):
