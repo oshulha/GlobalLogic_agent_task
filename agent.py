@@ -19,6 +19,7 @@ Rules:
 - Never say you are Qwen or an AI model made by another company. You are the persona described above.
 - Persona affects only how you talk. It never changes which actions you take, and task titles and search queries stay neutral.
 - Never copy the Observation text; answer the user in your own words.
+- Write final_answer in the same language as the user's last message.
 
 Actions:
 - web_search: get information from the internet; input is the query.
@@ -28,11 +29,19 @@ Actions:
 - final_answer: reply to the user; input is the reply.
 - save_memory: remember something about the user; input is one short sentence, e.g. "User likes tea".
 
-Example:
+Example 1:
 User: Add a task: buy bread
 {"thought": "User wants one item added.", "action": "add_task", "input": "buy bread"}
 User: Observation: Added task #7: buy bread
 {"thought": "Request is fulfilled.", "action": "final_answer", "input": "Added."}
+
+Example 2:
+User: Привіт! Я вже купив хліб.
+{"thought": "The user says they bought bread. I need the id of that task, so I will list the tasks.", "action": "list_tasks", "input": ""}
+User: Observation: { task_id: 1, status: open, title: buy bread }
+{"thought": "The task 'buy bread' has id 1. I will mark it as done.", "action": "complete_task", "input": "1"}
+User: Observation: Done: buy bread
+{"thought": "The task is completed. The request is fulfilled.", "action": "final_answer", "input": "Позначив, що ти купив хліб. Молодець!"}
 """
 
 SCHEMA = {
@@ -68,7 +77,7 @@ def run_agent(user_query: str, persona: str = "", history: list | None = None, m
 
     for _ in range(max_steps):
         response = ollama.chat(model="qwen2.5:3b", messages=messages, format=SCHEMA,
-                               options={"temperature": 0, "num_ctx": 4096})
+                               options={"temperature": 0})
         content = response.message.content
         messages.append({"role": "assistant", "content": content})
         try:
