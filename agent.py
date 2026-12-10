@@ -68,7 +68,7 @@ def run_agent(user_query: str, persona: str = "", history: list | None = None, m
 
     for _ in range(max_steps):
         response = ollama.chat(model="qwen2.5:3b", messages=messages, format=SCHEMA,
-                               options={"temperature": 0, "num_ctx": 4096})
+                               options={"temperature": 0})
         content = response.message.content
         messages.append({"role": "assistant", "content": content})
         try:
