@@ -22,6 +22,8 @@ Choose one of the following options depending on your hardware.
 
 CPU mode:
 ```powershell
+docker compose up -d
+```
 
 GPU mode (NVIDIA):
 ```powershell
